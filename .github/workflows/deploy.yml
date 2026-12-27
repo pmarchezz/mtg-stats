@@ -21,7 +21,9 @@ jobs:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         steps:
-            - uses: actions/checkout@v4
+            # actions/checkout assumes SHA-1; plain git respects the repo's SHA-256 format
+            - name: Checkout
+              run: git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
             - uses: actions/setup-node@v4
               with:
                   node-version: 22
