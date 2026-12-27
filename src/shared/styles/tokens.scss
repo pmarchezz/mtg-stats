@@ -1,0 +1,33 @@
+// Design tokens. Auto-injected into every component style block via Vite.
+
+// Colors
+$color-bg: #0b0b0d;
+$color-surface: #151518;
+$color-surface-2: #202026;
+$color-accent: #d8b25c;
+$color-danger: #e35d5d;
+$color-success: #4db07a;
+$color-text-primary: #f4f4f6;
+$color-text-secondary: #9a9aa4;
+$color-on-accent: #0b0b0d;
+$color-on-danger: #fff;
+$color-border: #2a2a31;
+
+// Radii
+$radius-sm: 0.375rem;
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-xl: 1rem;
+$radius-2xl: 1.25rem;
+$radius-full: 9999px;
+
+// Typography
+$font-xs: 0.6875rem;
+$font-sm: 0.875rem;
+$font-base: 1rem;
+$font-lg: 1.125rem;
+$font-xl: 1.25rem;
+
+// Layout
+$tab-bar-height: 3.75rem;
+$control-height: 2.75rem;
