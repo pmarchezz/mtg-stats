@@ -69,17 +69,34 @@ test('commander event: create, assign standings, close, stats, edit, reload', as
 	await expect(page.getByText('3 players', { exact: true })).toBeVisible()
 })
 
-test('draft event: colors, matches add/edit/delete, close, stats', async ({ page }) => {
+test('draft event: four-player round robin matches, edit/delete, close, stats', async ({ page }) => {
+	async function addMatch(p1: string, p2: string, p1Wins: number, p2Wins: number) {
+		await page.getByRole('button', { name: '+ Add Match' }).click()
+		await page.locator('select').nth(0).selectOption({ label: p1 })
+		await page.locator('select').nth(1).selectOption({ label: p2 })
+		for (let win = 0; win < p1Wins; win++) {
+			await page.getByRole('button', { name: 'Increase Player 1' }).click()
+		}
+		for (let win = 0; win < p2Wins; win++) {
+			await page.getByRole('button', { name: 'Increase Player 2' }).click()
+		}
+		await expect(page.getByText('Invalid result for best of 3.')).toBeHidden()
+		await page.getByRole('button', { name: 'Add Match', exact: true }).last().click()
+		await expect(page.getByRole('heading', { name: 'Add Match' })).toBeHidden()
+	}
+
 	await page.goto('/')
 	await page.getByRole('button', { name: 'Go to Players →' }).click()
-	await addPlayer(page, 'Alice', true)
-	await addPlayer(page, 'Bob')
+	for (const name of ['Alice', 'Bob', 'Carol', 'Dave']) {
+		await addPlayer(page, name, name === 'Alice')
+	}
 
 	await page.getByRole('button', { name: 'Events' }).click()
 	await page.getByRole('button', { name: 'Create event' }).click()
 	await page.getByRole('button', { name: 'draft', exact: true }).first().click()
-	await page.getByText('Alice', { exact: true }).click()
-	await page.getByText('Bob', { exact: true }).click()
+	for (const name of ['Alice', 'Bob', 'Carol', 'Dave']) {
+		await page.getByText(name, { exact: true }).click()
+	}
 	await page.getByRole('button', { name: 'Next' }).click()
 
 	await page.getByRole('button', { name: 'Chaos', exact: true }).click()
@@ -90,43 +107,46 @@ test('draft event: colors, matches add/edit/delete, close, stats', async ({ page
 
 	await page.getByText('Chaos Draft').click()
 
-	// add match 2-1 using the score counters
-	await page.getByRole('button', { name: '+ Add Match' }).click()
-	await page.locator('select').nth(0).selectOption({ label: 'Alice' })
-	await page.locator('select').nth(1).selectOption({ label: 'Bob' })
-	await page.getByRole('button', { name: 'Increase Player 1' }).click()
-	await page.getByRole('button', { name: 'Increase Player 1' }).click()
+	// every pair in the pod plays once
+	await addMatch('Alice', 'Bob', 2, 0)
+	await addMatch('Alice', 'Carol', 2, 1)
+	await addMatch('Alice', 'Dave', 1, 2)
+	await addMatch('Bob', 'Carol', 2, 1)
+	await addMatch('Bob', 'Dave', 1, 1)
+	await addMatch('Carol', 'Dave', 0, 2)
+	await expect(page.getByRole('button', { name: /^Edit match/ })).toHaveCount(6)
+
+	// standings: match wins, then game wins
+	const standingsRows = page.locator('tbody tr')
+	await expect(standingsRows.nth(0)).toContainText('Alice')
+	await expect(standingsRows.nth(0)).toContainText('2')
+	await expect(standingsRows.nth(1)).toContainText('Dave')
+	await expect(standingsRows.nth(2)).toContainText('Bob')
+	await expect(standingsRows.nth(2)).toContainText('1')
+	await expect(standingsRows.nth(3)).toContainText('Carol')
+
+	// edit a result, delete one, add it back
+	await page.getByRole('button', { name: 'Edit match Alice vs Bob' }).click()
 	await page.getByRole('button', { name: 'Increase Player 2' }).click()
-	await expect(page.getByText('Invalid result for best of 3.')).toBeHidden()
-	await page.getByRole('button', { name: 'Add Match', exact: true }).last().click()
-	await expect(page.getByText('2–1')).toBeVisible()
-
-	// edit it to 2-0
-	await page.getByRole('button', { name: /^Edit match/ }).click()
-	await page.getByRole('button', { name: 'Decrease Player 2' }).click()
 	await page.getByRole('button', { name: 'Save Match' }).click()
-	await expect(page.getByText('2–0')).toBeVisible()
+	await expect(page.getByRole('heading', { name: 'Edit Match' })).toBeHidden()
 
-	// delete it, add it back
-	await page.getByRole('button', { name: /^Delete match/ }).click()
+	await page.getByRole('button', { name: 'Delete match Carol vs Dave' }).click()
 	await page.getByRole('button', { name: 'Delete', exact: true }).click()
-	await expect(page.getByText('No matches yet.')).toBeVisible()
-	await page.getByRole('button', { name: '+ Add Match' }).click()
-	await page.locator('select').nth(0).selectOption({ label: 'Alice' })
-	await page.locator('select').nth(1).selectOption({ label: 'Bob' })
-	await page.getByRole('button', { name: 'Increase Player 1' }).click()
-	await page.getByRole('button', { name: 'Increase Player 1' }).click()
-	await page.getByRole('button', { name: 'Add Match', exact: true }).last().click()
+	await expect(page.getByRole('button', { name: /^Edit match/ })).toHaveCount(5)
+	await addMatch('Carol', 'Dave', 0, 2)
+	await expect(page.getByRole('button', { name: /^Edit match/ })).toHaveCount(6)
 
 	// close the event
 	await page.getByRole('button', { name: 'Close Event' }).click()
 	await expect(page.getByRole('button', { name: 'Reopen event' })).toBeVisible()
 
-	// home draft stats for me
+	// home draft stats for me: 2 wins, 1 loss out of 3 matches
 	await page.getByRole('button', { name: 'Home' }).click()
 	await page.getByRole('button', { name: 'Draft', exact: true }).click()
-	await expect(page.locator('[data-label="Wins"]')).toContainText('1')
-	await expect(page.locator('[data-label="Win %"]')).toContainText('100%')
+	await expect(page.locator('[data-label="Wins"]')).toContainText('2')
+	await expect(page.locator('[data-label="Losses"]')).toContainText('1')
+	await expect(page.locator('[data-label="Win %"]')).toContainText('67%')
 })
 
 test('export backup downloads a valid JSON file', async ({ page }) => {

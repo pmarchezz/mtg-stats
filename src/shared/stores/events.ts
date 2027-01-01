@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { db } from './db'
 import type { AppEvent } from '@/shared/types'
 
 export const useEventsStore = defineStore('events', () => {
-	const events = ref<AppEvent[]>([])
+	// shallow keeps event payloads as plain objects so Dexie can structured-clone them
+	const events = shallowRef<AppEvent[]>([])
 
 	async function loadAll() {
 		events.value = await db.events.orderBy('date').reverse().toArray()
