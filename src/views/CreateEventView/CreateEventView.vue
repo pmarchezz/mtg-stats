@@ -533,8 +533,8 @@ const {
 	}
 
 	&__color-name {
-		flex-shrink: 0;
-		width: 6rem;
+		flex: 1;
+		min-width: 0;
 		overflow: hidden;
 		font-size: $font-sm;
 		text-overflow: ellipsis;
@@ -543,6 +543,7 @@ const {
 
 	&__swatches {
 		display: flex;
+		flex-shrink: 0;
 		gap: 4px;
 	}
 
@@ -550,8 +551,8 @@ const {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 28px;
-		height: 28px;
+		width: 36px;
+		height: 36px;
 		border: 2px solid transparent;
 		border-radius: $radius-full;
 		font-size: $font-xs;
