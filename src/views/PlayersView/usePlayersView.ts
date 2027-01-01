@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, shallowRef, computed } from 'vue'
 import { usePlayersStore } from '@/shared/stores/players'
 import { useEventsStore } from '@/shared/stores/events'
 import { serializeBackup, parseBackup, type RestoredData } from '@/shared/utils/backup'
@@ -55,7 +55,7 @@ export function usePlayersView() {
 	}
 
 	const fileInput = ref<HTMLInputElement | null>(null)
-	const importCandidate = ref<RestoredData | null>(null)
+	const importCandidate = shallowRef<RestoredData | null>(null)
 	const dataMessage = ref('')
 	const dataError = ref('')
 

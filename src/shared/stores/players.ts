@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { db } from './db'
 import type { Player } from '@/shared/types'
 
 export const usePlayersStore = defineStore('players', () => {
-	const players = ref<Player[]>([])
+	// shallow keeps player rows as plain objects so Dexie can structured-clone them
+	const players = shallowRef<Player[]>([])
 
 	async function loadAll() {
 		players.value = await db.players.toArray()
