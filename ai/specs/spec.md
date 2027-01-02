@@ -40,7 +40,7 @@ Purely local: no auth, no server, no sync, no telemetry.
 - Two steps: (1) type, date, players; (2) format details.
 - Step 1: format (Commander/Draft), date (defaults to today, local timezone), pick at least 2 existing players. Next is disabled until valid. Event type cannot change when editing.
 - Commander step: one commander per player with debounced Scryfall autocomplete; previously used commanders are suggested from local data on focus; selecting a commander stores its color identity. Free text is accepted when offline (stored without colors).
-- Draft step: draft type (Set / Chaos / Cube), Best of 1 or 3, per-player colors (W U B R G C toggles). For Set drafts a set must be picked from Scryfall set search (required; session-cached).
+- Draft step: draft type (Set / Chaos / Cube), Best of 1 or 3, per-player colors (W U B R G C toggles). For Set drafts a set must be picked from Scryfall set search (required; session-cached). While no set is selected, an inline hint sits directly under the set field and the Create/Save button stays visible but disabled.
 - Edit mode reuses the form prefilled and saves over the event; matches/standings are kept, entries for removed players are dropped.
 
 ### Event Detail

@@ -213,6 +213,9 @@ const {
 					<p v-if="setsError" class="mtgs__create__error mtgs__create__error--spaced">
 						{{ setsError }}
 					</p>
+					<p v-if="setMissing" class="mtgs__create__hint mtgs__create__hint--spaced">
+						Pick a set to continue.
+					</p>
 				</div>
 
 				<!-- Best of -->
@@ -254,9 +257,6 @@ const {
 		<!-- sticky footer button -->
 		<div class="mtgs__create__footer mtgs__safe-bottom">
 			<Button v-if="step === 1" block :disabled="!canProceed" @click="goToStep2">Next</Button>
-			<p v-if="setMissing" class="mtgs__create__hint mtgs__create__hint--center">
-				Pick a set to continue.
-			</p>
 			<Button v-else block :disabled="setMissing" @click="createEvent">
 				{{ editing ? 'Save Changes' : 'Create Event' }}
 			</Button>
@@ -355,12 +355,6 @@ const {
 		&--spaced {
 			margin-top: 6px;
 			font-size: $font-xs;
-		}
-
-		&--center {
-			margin-bottom: 8px;
-			font-size: $font-xs;
-			text-align: center;
 		}
 	}
 
