@@ -23,21 +23,23 @@ Purely local: no auth, no server, no sync, no telemetry.
 
 ### Home
 
-- If a "me" player exists: stat cards for the selected format, toggle between Commander and Draft.
+- No players: empty state linking to Players.
+- Players exist but none is "me": "Who are you?" banner linking to Players; format toggle and ranking table stay visible, personal stat cards hidden.
+- With a "me" player: stat cards for the selected format, toggle between Commander and Draft.
   - Commander: Wins, Avg Place, Games.
   - Draft: Wins, Draws, Losses, Win %.
-- Ranking table for the selected format; current player highlighted.
-- Empty state directs to Players when no players or no "me".
+- Ranking table for the selected format; current player highlighted, top 3 ranks highlighted; rankings include every registered player, with players who have played ranked first.
 
 ### Events
 
-- List of all events, newest first: type/format label, date, player count, player list summary, open/closed badge.
-- Filter: All / Commander / Draft. Delete with confirmation. FAB opens Create Event.
+- List of all events, newest first. Each row shows type badge (Commander/Draft), open/closed badge, title (draft: set name or Chaos Draft / Cube Draft; commander: "N players"), and date · player count.
+- Filter: All / Commander / Draft. Delete with confirmation. Empty state when there are no events. FAB opens Create Event.
 
 ### Create / Edit Event
 
-- Step 1: format, date (defaults to today, local timezone), pick at least 2 existing players. Event type cannot change when editing.
-- Commander step: one commander per player with debounced Scryfall autocomplete; selecting a commander stores its color identity. Previously used commanders always work offline.
+- Two steps: (1) type, date, players; (2) format details.
+- Step 1: format (Commander/Draft), date (defaults to today, local timezone), pick at least 2 existing players. Next is disabled until valid. Event type cannot change when editing.
+- Commander step: one commander per player with debounced Scryfall autocomplete; previously used commanders are suggested from local data on focus; selecting a commander stores its color identity. Free text is accepted when offline (stored without colors).
 - Draft step: draft type (Set / Chaos / Cube), Best of 1 or 3, per-player colors (W U B R G C toggles). For Set drafts a set must be picked from Scryfall set search (required; session-cached).
 - Edit mode reuses the form prefilled and saves over the event; matches/standings are kept, entries for removed players are dropped.
 
@@ -45,21 +47,21 @@ Purely local: no auth, no server, no sync, no telemetry.
 
 - Header: back, type/status badges, date, link to Edit event.
 - **Commander**: players with commanders/colors; standings list with all players in finishing order. Drag handle reorders (touch + mouse, SortableJS); ArrowUp/ArrowDown on the focused handle also reorders; order saved on drop. Close Event is immediate; Reopen restores open.
-- **Draft**: player colors; live standings (match wins, then game wins); matches list with score, edit and delete (confirm on delete). Add/Edit Match sheet uses player selects and two 0-based +/- score counters.
-- Score validation: Bo1 allows `1-0`, `0-1`; Bo3 allows `2-0`, `2-1`, `1-1`, `1-2`, `0-2`. Invalid scores show an inline hint and block saving. Player 1 and 2 must differ.
-- Closing an event is immediate (no confirm); reopening is always allowed.
+- **Draft**: player colors; live standings (match wins, then game wins); matches list with score, edit and delete (confirm on delete). Add/Edit Match sheet uses player selects (players must differ) and two 0-based +/- score counters.
+- Score validation: Bo1 allows `1-0`, `0-1`; Bo3 allows `2-0`, `2-1`, `1-1`, `1-2`, `0-2`. Invalid scores show an inline hint and block saving.
+- Closing an event is immediate (no confirm); reopening is always allowed. Closed events are read-only except for reopen/edit.
 
 ### Stats
 
-- Rankings tab: Commander or Draft rankings table.
-- Player Stats tab: format toggle, player selector (defaults to "me").
-  - Commander: Games, Wins, Avg Place; breakdown by commander; color-combo breakdown.
-  - Draft: W/D/L/WR%; breakdown by color combo and by set.
-- Empty states when there is no closed-event data.
+- Rankings tab: Commander or Draft rankings table for all registered players; "me" row highlighted, top 3 ranks highlighted.
+- Player Stats tab: player chips (defaults to "me"), format toggle.
+  - Commander: Games, Wins, Avg Place; breakdown by commander (name + colors, sorted by games played).
+  - Draft: W/D/L/WR%; breakdown by color combo and by set, sorted by matches played.
+- Empty states when there is no closed-event data for the selected player/format.
 
 ### Players & Data
 
-- List of players with "me" badge, action to set another player as "me", delete (confirm; past events keep the player ID and render `[Deleted]`).
+- List of players with "me" badge, star action to set another player as "me", delete (confirm; past events keep the player ID and render `[Deleted]`).
 - Add player via bottom sheet: name + optional "This is me" (disabled if one exists).
 - Data section: Export backup (JSON download), Import backup (file picker, validated, confirmation, replaces all local data).
 - Backup format: `{ version: 1, exportedAt, players, events }`; invalid files show an error message.
@@ -78,5 +80,5 @@ Purely local: no auth, no server, no sync, no telemetry.
 - Dark theme: near-black background, dark surface cards, warm gold accent; semantic green/red for wins/losses; danger red for destructive actions.
 - Mana colors shown as pips; numbers use tabular figures; rank 1-3 highlighted.
 - Bottom tab bar (Home, Events, Stats, Players) with FAB on Events; mobile-first touch targets and safe-area padding.
-- Shared controls: `Button` (`primary`, `secondary`, `danger`, `ghost`), `Select`, `ModalSheet`, `ConfirmDialog`, `PillToggle`, `Badge`, `StatCard`.
+- Shared controls: `Button` (`primary`, `secondary`, `danger`, `ghost`), `Select`, `ModalSheet`, `ConfirmDialog`, `PillToggle`, `Badge`, `StatCard`, `ManaRow`/`ManaSymbol`.
 - Loading/empty states exist; no dead-end blank screens.
